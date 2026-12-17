@@ -1,7 +1,7 @@
 
 let folders = JSON.parse(localStorage.getItem("folders")) || [];
 
-// SELENIUM DUMMY DATA
+// ==================== SELENIUM DUMMY DATA ====================
 
 let dummyFolder = folders.find(
     folder => folder.name === "Automation Testing"
@@ -22,42 +22,10 @@ if (!Array.isArray(dummyFolder.notes)) {
 }
 
 const dummyNotes = [
-    {id: 101, title: "Automation Notes 1", content: "Selenium automation practice"},
-    {id: 102, title: "Java Basics", content: "Learning Java programming"},
-    {id: 103, title: "Selenium Testing", content: "Practicing Selenium with TestNG"},
-    {id: 104, title: "Manual Testing", content: "Software testing concepts"}
-];
-
-dummyNotes.forEach(note => {
-    if (!dummyFolder.notes.some(n => n.title === note.title)) {
-        dummyFolder.notes.push(note);
-    }
-});
-
-localStorage.setItem("folders", JSON.stringify(folders));
-
-// DUMMY DATA FOR SELENIUM TESTING
-
-let dummyFolder = folders.find(
-    folder => folder.name === "Automation Testing"
-);
-
-if (!dummyFolder) {
-
-    dummyFolder = {
-        id: 1001,
-        name: "Automation Testing",
-        notes: []
-    };
-
-    folders.unshift(dummyFolder);
-}
-
-const dummyNotes = [
     {
         id: 101,
         title: "Automation Notes 1",
-        content: "This is Selenium automation practice."
+        content: "Selenium automation practice."
     },
     {
         id: 102,
@@ -83,6 +51,8 @@ dummyNotes.forEach(note => {
 });
 
 localStorage.setItem("folders", JSON.stringify(folders));
+
+// ==================== GLOBAL VARIABLES ====================
 
 let currentFolder = null;
 let currentNote = null;
@@ -129,38 +99,32 @@ let folderEditId = null;
 let noteEditMode = false;
 let noteEditId = null;
 
-/* -------------------- SAVE -------------------- */
+// ==================== SAVE ====================
 
 function saveData() {
     localStorage.setItem("folders", JSON.stringify(folders));
 }
 
-/* -------------------- WELCOME SCREEN -------------------- */
+// ==================== WELCOME SCREEN ====================
 
 function showWelcomeScreen() {
     notesList.innerHTML = `
         <div class="empty-state">
             <h2>🌸 Welcome to Bloom Notes</h2>
-
             <br>
-
             <p>Create or select a folder to begin taking notes.</p>
-
             <br>
-
             <p>📁 Create a Folder</p>
             <p>📝 Create a Note</p>
             <p>✍️ Start Writing</p>
             <p>💾 Notes Save Automatically</p>
-
             <br>
-
             <p>✨ Happy Note Taking!</p>
         </div>
     `;
 }
 
-/* -------------------- FOLDERS -------------------- */
+// ==================== FOLDERS ====================
 
 function renderFolders() {
 
@@ -179,15 +143,8 @@ function renderFolders() {
             <span class="folder-name">📁 ${folder.name}</span>
 
             <div class="folder-actions">
-
-                <button class="icon-btn edit-folder">
-                    ✏️
-                </button>
-
-                <button class="icon-btn delete-folder">
-                    🗑️
-                </button>
-
+                <button class="icon-btn edit-folder">✏️</button>
+                <button class="icon-btn delete-folder">🗑️</button>
             </div>
         `;
 
@@ -206,49 +163,49 @@ function renderFolders() {
             noteTitle.value = "";
             editor.innerHTML = "";
 
+            searchInput.value = "";
+
             renderFolders();
             renderNotes();
         });
 
-        div.querySelector(".edit-folder")
-            .addEventListener("click", () => {
+        div.querySelector(".edit-folder").addEventListener("click", () => {
 
-                folderEditMode = true;
-                folderEditId = folder.id;
+            folderEditMode = true;
+            folderEditId = folder.id;
 
-                folderNameInput.value = folder.name;
-                folderModal.classList.add("show");
-            });
+            folderNameInput.value = folder.name;
+            folderModal.classList.add("show");
+        });
 
-        div.querySelector(".delete-folder")
-            .addEventListener("click", () => {
+        div.querySelector(".delete-folder").addEventListener("click", () => {
 
-                if (!confirm("Delete folder?")) return;
+            if (!confirm("Delete folder?")) return;
 
-                folders = folders.filter(f => f.id !== folder.id);
+            folders = folders.filter(f => f.id !== folder.id);
 
-                if (currentFolder?.id === folder.id) {
+            if (currentFolder?.id === folder.id) {
 
-                    currentFolder = null;
-                    currentNote = null;
+                currentFolder = null;
+                currentNote = null;
 
-                    folderTitle.textContent = "Select Folder";
+                folderTitle.textContent = "Select Folder";
 
-                    noteTitle.value = "";
-                    editor.innerHTML = "";
+                noteTitle.value = "";
+                editor.innerHTML = "";
 
-                    showWelcomeScreen();
-                }
+                showWelcomeScreen();
+            }
 
-                saveData();
-                renderFolders();
-            });
+            saveData();
+            renderFolders();
+        });
 
         folderList.appendChild(div);
     });
 }
 
-/* -------------------- NOTES -------------------- */
+// ==================== NOTES ====================
 
 function renderNotes() {
 
@@ -284,24 +241,15 @@ function renderNotes() {
         }
 
         card.innerHTML = `
-            <div class="note-title">
-                ${note.title}
-            </div>
+            <div class="note-title">${note.title}</div>
 
             <div class="note-preview">
                 ${(note.content || "").replace(/<[^>]*>/g, "").slice(0, 60)}
             </div>
 
             <div class="note-actions">
-
-                <button class="icon-btn edit-note">
-                    ✏️
-                </button>
-
-                <button class="icon-btn delete-note">
-                    🗑️
-                </button>
-
+                <button class="icon-btn edit-note">✏️</button>
+                <button class="icon-btn delete-note">🗑️</button>
             </div>
         `;
 
@@ -322,40 +270,37 @@ function renderNotes() {
             renderNotes();
         });
 
-        card.querySelector(".edit-note")
-            .addEventListener("click", () => {
+        card.querySelector(".edit-note").addEventListener("click", () => {
 
-                noteEditMode = true;
-                noteEditId = note.id;
+            noteEditMode = true;
+            noteEditId = note.id;
 
-                noteNameInput.value = note.title;
-                noteModal.classList.add("show");
-            });
+            noteNameInput.value = note.title;
+            noteModal.classList.add("show");
+        });
 
-        card.querySelector(".delete-note")
-            .addEventListener("click", () => {
+        card.querySelector(".delete-note").addEventListener("click", () => {
 
-                if (!confirm("Delete note?")) return;
+            if (!confirm("Delete note?")) return;
 
-                currentFolder.notes =
-                    currentFolder.notes.filter(n => n.id !== note.id);
+            currentFolder.notes =
+                currentFolder.notes.filter(n => n.id !== note.id);
 
-                if (currentNote?.id === note.id) {
+            if (currentNote?.id === note.id) {
+                currentNote = null;
+                noteTitle.value = "";
+                editor.innerHTML = "";
+            }
 
-                    currentNote = null;
-                    noteTitle.value = "";
-                    editor.innerHTML = "";
-                }
-
-                saveData();
-                renderNotes();
-            });
+            saveData();
+            renderNotes();
+        });
 
         notesList.appendChild(card);
     });
 }
 
-/* -------------------- ADD FOLDER -------------------- */
+// ==================== ADD FOLDER ====================
 
 addFolderBtn.addEventListener("click", () => {
 
@@ -375,6 +320,8 @@ saveFolderBtn.addEventListener("click", () => {
 
         const folder = folders.find(f => f.id === folderEditId);
 
+        if (!folder) return;
+
         folder.name = name;
 
         if (currentFolder?.id === folder.id) {
@@ -385,7 +332,7 @@ saveFolderBtn.addEventListener("click", () => {
 
         folders.push({
             id: Date.now(),
-            name,
+            name: name,
             notes: []
         });
     }
@@ -400,7 +347,7 @@ cancelFolderBtn.addEventListener("click", () => {
     folderModal.classList.remove("show");
 });
 
-/* -------------------- ADD NOTE -------------------- */
+// ==================== ADD NOTE ====================
 
 addNoteBtn.addEventListener("click", () => {
 
@@ -427,6 +374,8 @@ saveNoteBtn.addEventListener("click", () => {
             n => n.id === noteEditId
         );
 
+        if (!note) return;
+
         note.title = title;
 
         if (currentNote?.id === note.id) {
@@ -437,7 +386,7 @@ saveNoteBtn.addEventListener("click", () => {
 
         currentFolder.notes.push({
             id: Date.now(),
-            title,
+            title: title,
             content: ""
         });
     }
@@ -452,7 +401,7 @@ cancelNoteBtn.addEventListener("click", () => {
     noteModal.classList.remove("show");
 });
 
-/* -------------------- TEXT FORMAT -------------------- */
+// ==================== TEXT FORMAT ====================
 
 boldBtn.addEventListener("click", () => {
     document.execCommand("bold");
@@ -462,7 +411,7 @@ underlineBtn.addEventListener("click", () => {
     document.execCommand("underline");
 });
 
-/* -------------------- IMAGE UPLOAD -------------------- */
+// ==================== IMAGE UPLOAD ====================
 
 imageBtn.addEventListener("click", () => {
     imageInput.click();
@@ -491,7 +440,7 @@ imageInput.addEventListener("change", e => {
     imageInput.value = "";
 });
 
-/* -------------------- AUTO SAVE -------------------- */
+// ==================== AUTO SAVE ====================
 
 function saveCurrentNote() {
 
@@ -507,7 +456,7 @@ function saveCurrentNote() {
 noteTitle.addEventListener("input", saveCurrentNote);
 editor.addEventListener("input", saveCurrentNote);
 
-/* -------------------- MANUAL SAVE -------------------- */
+// ==================== MANUAL SAVE ====================
 
 saveNoteManualBtn.addEventListener("click", () => {
 
@@ -533,7 +482,6 @@ saveNoteManualBtn.addEventListener("click", () => {
         };
 
         currentFolder.notes.push(newNote);
-
         currentNote = newNote;
 
     } else {
@@ -549,7 +497,7 @@ saveNoteManualBtn.addEventListener("click", () => {
     alert("💾 Note Saved Successfully!");
 });
 
-/* -------------------- SHARE NOTE -------------------- */
+// ==================== SHARE NOTE ====================
 
 shareNoteBtn.addEventListener("click", async () => {
 
@@ -585,7 +533,7 @@ ${editor.innerText}
     }
 });
 
-/* -------------------- DELETE CURRENT NOTE -------------------- */
+// ==================== DELETE CURRENT NOTE ====================
 
 deleteNoteBtn.addEventListener("click", () => {
 
@@ -605,7 +553,7 @@ deleteNoteBtn.addEventListener("click", () => {
     renderNotes();
 });
 
-/* -------------------- SEARCH -------------------- */
+// ==================== SEARCH ====================
 
 searchInput.addEventListener("input", () => {
 
@@ -617,14 +565,11 @@ searchInput.addEventListener("input", () => {
 
         const text = card.innerText.toLowerCase();
 
-        card.style.display =
-            text.includes(value)
-                ? "block"
-                : "none";
+        card.style.display = text.includes(value) ? "block" : "none";
     });
 });
 
-/* -------------------- DARK MODE -------------------- */
+// ==================== DARK MODE ====================
 
 function updateThemeIcon() {
 
@@ -647,15 +592,13 @@ themeToggle.addEventListener("click", () => {
 
     localStorage.setItem(
         "theme",
-        document.body.classList.contains("dark")
-            ? "dark"
-            : "light"
+        document.body.classList.contains("dark") ? "dark" : "light"
     );
 
     updateThemeIcon();
 });
 
-/* -------------------- DRAG DROP IMAGE -------------------- */
+// ==================== DRAG DROP IMAGE ====================
 
 editor.addEventListener("dragover", e => {
 
@@ -675,9 +618,7 @@ editor.addEventListener("drop", e => {
 
     const file = e.dataTransfer.files[0];
 
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) return;
+    if (!file || !file.type.startsWith("image/")) return;
 
     const reader = new FileReader();
 
@@ -695,7 +636,7 @@ editor.addEventListener("drop", e => {
     reader.readAsDataURL(file);
 });
 
-/* -------------------- INITIAL -------------------- */
+// ==================== INITIAL ====================
 
 renderFolders();
 
@@ -704,6 +645,8 @@ if (folders.length > 0) {
     currentFolder = folders.find(
         folder => folder.name === "Automation Testing"
     ) || folders[0];
+
+    currentNote = null;
 
     renderFolders();
     renderNotes();
