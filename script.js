@@ -1,42 +1,53 @@
-let folders = JSON.parse(localStorage.getItem("folders")) || [];
 
+let folders = JSON.parse(localStorage.getItem("folders")) || [];
 
 // DUMMY DATA FOR SELENIUM TESTING
 
-if (folders.length === 0) {
+let dummyFolder = folders.find(
+    folder => folder.name === "Automation Testing"
+);
 
-    folders = [
-        {
-            id: 1,
-            name: "Automation Testing",
-            notes: [
-                {
-                    id: 101,
-                    title: "Automation Notes 1",
-                    content: "This is Selenium automation practice."
-                },
-                {
-                    id: 102,
-                    title: "Java Basics",
-                    content: "Learning Java programming."
-                },
-                {
-                    id: 103,
-                    title: "Selenium Testing",
-                    content: "Practicing Selenium with TestNG."
-                },
-                {
-                    id: 104,
-                    title: "Manual Testing",
-                    content: "Learning software testing concepts."
-                }
-            ]
-        }
-    ];
+if (!dummyFolder) {
 
-    localStorage.setItem("folders", JSON.stringify(folders));
+    dummyFolder = {
+        id: 1001,
+        name: "Automation Testing",
+        notes: []
+    };
+
+    folders.unshift(dummyFolder);
 }
 
+const dummyNotes = [
+    {
+        id: 101,
+        title: "Automation Notes 1",
+        content: "This is Selenium automation practice."
+    },
+    {
+        id: 102,
+        title: "Java Basics",
+        content: "Learning Java programming."
+    },
+    {
+        id: 103,
+        title: "Selenium Testing",
+        content: "Practicing Selenium with TestNG."
+    },
+    {
+        id: 104,
+        title: "Manual Testing",
+        content: "Learning software testing concepts."
+    }
+];
+
+dummyNotes.forEach(note => {
+    if (!dummyFolder.notes.some(n => n.title === note.title)) {
+        dummyFolder.notes.push(note);
+    }
+});
+
+localStorage.setItem("folders", JSON.stringify(folders));
 
 let currentFolder = null;
 let currentNote = null;
@@ -125,7 +136,7 @@ function renderFolders() {
         const div = document.createElement("div");
         div.className = "folder";
 
-        if(currentFolder && currentFolder.id === folder.id){
+        if (currentFolder && currentFolder.id === folder.id) {
             div.classList.add("active");
         }
 
@@ -146,20 +157,24 @@ function renderFolders() {
         `;
 
         div.addEventListener("click", (e) => {
-            if(
+
+            if (
                 e.target.classList.contains("edit-folder") ||
                 e.target.classList.contains("delete-folder")
-            ){
+            ) {
                 return;
             }
+
             currentFolder = folder;
-            /* Clear editor when switching folders */
             currentNote = null;
+
             noteTitle.value = "";
             editor.innerHTML = "";
+
             renderFolders();
             renderNotes();
         });
+
         div.querySelector(".edit-folder")
             .addEventListener("click", () => {
 
@@ -173,11 +188,12 @@ function renderFolders() {
         div.querySelector(".delete-folder")
             .addEventListener("click", () => {
 
-                if(!confirm("Delete folder?")) return;
+                if (!confirm("Delete folder?")) return;
 
                 folders = folders.filter(f => f.id !== folder.id);
 
-                if(currentFolder?.id === folder.id){
+                if (currentFolder?.id === folder.id) {
+
                     currentFolder = null;
                     currentNote = null;
 
@@ -195,14 +211,13 @@ function renderFolders() {
 
         folderList.appendChild(div);
     });
-
 }
 
 /* -------------------- NOTES -------------------- */
 
 function renderNotes() {
 
-    if(!currentFolder){
+    if (!currentFolder) {
         showWelcomeScreen();
         return;
     }
@@ -211,7 +226,7 @@ function renderNotes() {
 
     notesList.innerHTML = "";
 
-    if(currentFolder.notes.length === 0){
+    if (currentFolder.notes.length === 0) {
 
         notesList.innerHTML = `
             <div class="empty-state">
@@ -229,7 +244,7 @@ function renderNotes() {
         const card = document.createElement("div");
         card.className = "note-card";
 
-        if(currentNote && currentNote.id === note.id){
+        if (currentNote && currentNote.id === note.id) {
             card.classList.add("active");
         }
 
@@ -239,7 +254,7 @@ function renderNotes() {
             </div>
 
             <div class="note-preview">
-                ${(note.content || "").replace(/<[^>]*>/g,"").slice(0,60)}
+                ${(note.content || "").replace(/<[^>]*>/g, "").slice(0, 60)}
             </div>
 
             <div class="note-actions">
@@ -257,10 +272,10 @@ function renderNotes() {
 
         card.addEventListener("click", (e) => {
 
-            if(
+            if (
                 e.target.classList.contains("edit-note") ||
                 e.target.classList.contains("delete-note")
-            ){
+            ) {
                 return;
             }
 
@@ -285,14 +300,13 @@ function renderNotes() {
         card.querySelector(".delete-note")
             .addEventListener("click", () => {
 
-                if(!confirm("Delete note?")) return;
+                if (!confirm("Delete note?")) return;
 
                 currentFolder.notes =
-                    currentFolder.notes.filter(
-                        n => n.id !== note.id
-                    );
+                    currentFolder.notes.filter(n => n.id !== note.id);
 
-                if(currentNote?.id === note.id){
+                if (currentNote?.id === note.id) {
+
                     currentNote = null;
                     noteTitle.value = "";
                     editor.innerHTML = "";
@@ -304,7 +318,6 @@ function renderNotes() {
 
         notesList.appendChild(card);
     });
-
 }
 
 /* -------------------- ADD FOLDER -------------------- */
@@ -321,27 +334,25 @@ saveFolderBtn.addEventListener("click", () => {
 
     const name = folderNameInput.value.trim();
 
-    if(!name) return;
+    if (!name) return;
 
-    if(folderEditMode){
+    if (folderEditMode) {
 
-        const folder =
-            folders.find(f => f.id === folderEditId);
+        const folder = folders.find(f => f.id === folderEditId);
 
         folder.name = name;
 
-        if(currentFolder?.id === folder.id){
+        if (currentFolder?.id === folder.id) {
             folderTitle.textContent = name;
         }
 
-    }else{
+    } else {
 
         folders.push({
             id: Date.now(),
             name,
-            notes:[]
+            notes: []
         });
-
     }
 
     saveData();
@@ -358,7 +369,7 @@ cancelFolderBtn.addEventListener("click", () => {
 
 addNoteBtn.addEventListener("click", () => {
 
-    if(!currentFolder){
+    if (!currentFolder) {
         alert("Create or select a folder first.");
         return;
     }
@@ -373,29 +384,27 @@ saveNoteBtn.addEventListener("click", () => {
 
     const title = noteNameInput.value.trim();
 
-    if(!title) return;
+    if (!title) return;
 
-    if(noteEditMode){
+    if (noteEditMode) {
 
-        const note =
-            currentFolder.notes.find(
-                n => n.id === noteEditId
-            );
+        const note = currentFolder.notes.find(
+            n => n.id === noteEditId
+        );
 
         note.title = title;
 
-        if(currentNote?.id === note.id){
+        if (currentNote?.id === note.id) {
             noteTitle.value = title;
         }
 
-    }else{
+    } else {
 
         currentFolder.notes.push({
             id: Date.now(),
             title,
-            content:""
+            content: ""
         });
-
     }
 
     saveData();
@@ -428,11 +437,11 @@ imageInput.addEventListener("change", e => {
 
     const file = e.target.files[0];
 
-    if(!file) return;
+    if (!file) return;
 
     const reader = new FileReader();
 
-    reader.onload = function(event){
+    reader.onload = function(event) {
 
         editor.focus();
 
@@ -449,9 +458,9 @@ imageInput.addEventListener("change", e => {
 
 /* -------------------- AUTO SAVE -------------------- */
 
-function saveCurrentNote(){
+function saveCurrentNote() {
 
-    if(!currentNote) return;
+    if (!currentNote) return;
 
     currentNote.title = noteTitle.value;
     currentNote.content = editor.innerHTML;
@@ -460,7 +469,6 @@ function saveCurrentNote(){
     renderNotes();
 }
 
-
 noteTitle.addEventListener("input", saveCurrentNote);
 editor.addEventListener("input", saveCurrentNote);
 
@@ -468,7 +476,7 @@ editor.addEventListener("input", saveCurrentNote);
 
 saveNoteManualBtn.addEventListener("click", () => {
 
-    if(!currentFolder){
+    if (!currentFolder) {
         alert("📁 Select a folder first.");
         return;
     }
@@ -476,12 +484,12 @@ saveNoteManualBtn.addEventListener("click", () => {
     const title = noteTitle.value.trim();
     const content = editor.innerHTML;
 
-    if(!title){
+    if (!title) {
         alert("📝 Enter a note title.");
         return;
     }
 
-    if(!currentNote){
+    if (!currentNote) {
 
         const newNote = {
             id: Date.now(),
@@ -493,11 +501,10 @@ saveNoteManualBtn.addEventListener("click", () => {
 
         currentNote = newNote;
 
-    }else{
+    } else {
 
         currentNote.title = title;
         currentNote.content = content;
-
     }
 
     saveData();
@@ -511,7 +518,7 @@ saveNoteManualBtn.addEventListener("click", () => {
 
 shareNoteBtn.addEventListener("click", async () => {
 
-    if(!currentNote){
+    if (!currentNote) {
         alert("Select a note first.");
         return;
     }
@@ -522,40 +529,37 @@ ${currentNote.title}
 ${editor.innerText}
 `;
 
-    try{
+    try {
 
-        if(navigator.share){
+        if (navigator.share) {
 
             await navigator.share({
                 title: currentNote.title,
                 text: editor.innerText
             });
 
-        }else{
+        } else {
 
             await navigator.clipboard.writeText(text);
 
             alert("📤 Note copied to clipboard!");
         }
 
-    }catch(error){
+    } catch (error) {
         console.log(error);
     }
-
 });
 
 /* -------------------- DELETE CURRENT NOTE -------------------- */
 
 deleteNoteBtn.addEventListener("click", () => {
 
-    if(!currentFolder || !currentNote) return;
+    if (!currentFolder || !currentNote) return;
 
-    if(!confirm("Delete current note?")) return;
+    if (!confirm("Delete current note?")) return;
 
     currentFolder.notes =
-        currentFolder.notes.filter(
-            n => n.id !== currentNote.id
-        );
+        currentFolder.notes.filter(n => n.id !== currentNote.id);
 
     currentNote = null;
 
@@ -570,38 +574,33 @@ deleteNoteBtn.addEventListener("click", () => {
 
 searchInput.addEventListener("input", () => {
 
-    const value =
-        searchInput.value.toLowerCase();
+    const value = searchInput.value.toLowerCase();
 
-    const cards =
-        document.querySelectorAll(".note-card");
+    const cards = document.querySelectorAll(".note-card");
 
     cards.forEach(card => {
 
-        const text =
-            card.innerText.toLowerCase();
+        const text = card.innerText.toLowerCase();
 
         card.style.display =
             text.includes(value)
-            ? "block"
-            : "none";
+                ? "block"
+                : "none";
     });
-
 });
 
 /* -------------------- DARK MODE -------------------- */
 
-function updateThemeIcon(){
+function updateThemeIcon() {
 
-    if(document.body.classList.contains("dark")){
+    if (document.body.classList.contains("dark")) {
         themeToggle.textContent = "🌞";
-    }else{
+    } else {
         themeToggle.textContent = "🌙";
     }
-
 }
 
-if(localStorage.getItem("theme") === "dark"){
+if (localStorage.getItem("theme") === "dark") {
     document.body.classList.add("dark");
 }
 
@@ -641,13 +640,13 @@ editor.addEventListener("drop", e => {
 
     const file = e.dataTransfer.files[0];
 
-    if(!file) return;
+    if (!file) return;
 
-    if(!file.type.startsWith("image/")) return;
+    if (!file.type.startsWith("image/")) return;
 
     const reader = new FileReader();
 
-    reader.onload = function(event){
+    reader.onload = function(event) {
 
         document.execCommand(
             "insertImage",
@@ -665,15 +664,16 @@ editor.addEventListener("drop", e => {
 
 renderFolders();
 
-if(folders.length > 0){
+if (folders.length > 0) {
 
-    currentFolder = folders[0];
+    currentFolder = folders.find(
+        folder => folder.name === "Automation Testing"
+    ) || folders[0];
 
     renderFolders();
     renderNotes();
 
-}else{
+} else {
 
     showWelcomeScreen();
-
 }
