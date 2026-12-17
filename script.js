@@ -1,6 +1,41 @@
 
 let folders = JSON.parse(localStorage.getItem("folders")) || [];
 
+// SELENIUM DUMMY DATA
+
+let dummyFolder = folders.find(
+    folder => folder.name === "Automation Testing"
+);
+
+if (!dummyFolder) {
+    dummyFolder = {
+        id: 1001,
+        name: "Automation Testing",
+        notes: []
+    };
+
+    folders.unshift(dummyFolder);
+}
+
+if (!Array.isArray(dummyFolder.notes)) {
+    dummyFolder.notes = [];
+}
+
+const dummyNotes = [
+    {id: 101, title: "Automation Notes 1", content: "Selenium automation practice"},
+    {id: 102, title: "Java Basics", content: "Learning Java programming"},
+    {id: 103, title: "Selenium Testing", content: "Practicing Selenium with TestNG"},
+    {id: 104, title: "Manual Testing", content: "Software testing concepts"}
+];
+
+dummyNotes.forEach(note => {
+    if (!dummyFolder.notes.some(n => n.title === note.title)) {
+        dummyFolder.notes.push(note);
+    }
+});
+
+localStorage.setItem("folders", JSON.stringify(folders));
+
 // DUMMY DATA FOR SELENIUM TESTING
 
 let dummyFolder = folders.find(
