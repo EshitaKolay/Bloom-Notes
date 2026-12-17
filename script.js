@@ -1,5 +1,43 @@
 let folders = JSON.parse(localStorage.getItem("folders")) || [];
 
+
+// DUMMY DATA FOR SELENIUM TESTING
+
+if (folders.length === 0) {
+
+    folders = [
+        {
+            id: 1,
+            name: "Automation Testing",
+            notes: [
+                {
+                    id: 101,
+                    title: "Automation Notes 1",
+                    content: "This is Selenium automation practice."
+                },
+                {
+                    id: 102,
+                    title: "Java Basics",
+                    content: "Learning Java programming."
+                },
+                {
+                    id: 103,
+                    title: "Selenium Testing",
+                    content: "Practicing Selenium with TestNG."
+                },
+                {
+                    id: 104,
+                    title: "Manual Testing",
+                    content: "Learning software testing concepts."
+                }
+            ]
+        }
+    ];
+
+    localStorage.setItem("folders", JSON.stringify(folders));
+}
+
+
 let currentFolder = null;
 let currentNote = null;
 
